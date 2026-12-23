@@ -98,19 +98,21 @@ pub fn for_call(
 /// default, then `ask`.
 fn session_mode(db: &Database, session_id: &str) -> Result<String> {
     let own = sessions::session_permission_mode(db, session_id)?.filter(|mode| mode != "inherit");
-    Ok(own.unwrap_or_else(|| {
-        db.get_setting("app")
-            .ok()
-            .flatten()
-            .and_then(|settings| {
-                settings
-                    .get("defaultPermissionMode")
-                    .and_then(Value::as_str)
-                    .map(str::to_string)
-            })
-            .filter(|mode| sessions::is_valid_permission_mode(mode) && mode != "inherit")
-            .unwrap_or_else(|| "ask".to_string())
-    }))
+    Ok(own.unwrap_or_else(|| default_mode(db)))
+}
+
+pub(crate) fn default_mode(db: &Database) -> String {
+    db.get_setting("app")
+        .ok()
+        .flatten()
+        .and_then(|settings| {
+            settings
+                .get("defaultPermissionMode")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .filter(|mode| sessions::is_valid_permission_mode(mode) && mode != "inherit")
+        .unwrap_or_else(|| "ask".to_string())
 }
 
 /// Effective permission mode for one tool call (D115): the session mode, or a

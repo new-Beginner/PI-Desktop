@@ -3031,6 +3031,7 @@ export const ptBR = {
       "agent.modelContext": "Fornecer texto às solicitações do modelo",
       "session.observe": "Observar a atividade das sessões",
       "agent.complete": "Executar uma conclusão avulsa com seus modelos",
+      "agent.run": "Executar um agente com seus modelos e ferramentas selecionadas",
       "composer.transform": "Transformar texto no Composer",
       "composer.suggest": "Sugerir algo no Composer",
       "agent.extension": "Executar código dentro do agente",
@@ -3083,6 +3084,8 @@ export const ptBR = {
       "agent.modelContext": "Pode fornecer texto de referência ao modelo, sem ler o histórico nem alterar aprovações.",
       "session.observe": "Recebe identificadores de turnos iniciados e mensagens do usuário salvas nos projetos autorizados, sem acesso ao conteúdo.",
       "agent.complete": "Pode consumir sua cota de modelo para uma conclusão avulsa. O plugin nunca recebe suas chaves de API.",
+      "agent.run":
+        "Permitir que o plugin consuma sua cota de uso do modelo e use ferramentas selecionadas e autorizadas para acessar arquivos, executar comandos de shell ou chamar servidores MCP e outros plugins.",
       "composer.transform": "Permite que este plugin transforme o texto selecionado no Composer. Ele recebe o rascunho e a chave do modelo selecionado, mas não o histórico da conversa nem anexos.",
       "composer.suggest": "Permite que este plugin mostre uma linha descartável no texto de exemplo do Composer enquanto o rascunho está vazio. Ela entra no rascunho apenas com Tab, o plugin nunca a envia sozinho e ela desaparece ao digitar.",
       "agent.extension": "Executa módulos da ExtensionAPI dentro do processo do agente, com o mesmo nível de acesso que as ferramentas do próprio agente. Ative somente código em que você confia.",

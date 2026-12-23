@@ -1,4 +1,5 @@
 import { isBuiltinMode, type BuiltinMode } from "@pi-desktop/shared";
+import { runToolSignal } from "../plugin-run-turns";
 import { toolBinding } from "./tool-binding";
 import { ErrorCodes, IPC, type AgentEventEnvelope, type PlanExecutionFinishStatus, type Risk } from "@pi-desktop/shared";
 import { assertLinuxGlibcSupported } from "../linux-glibc";
@@ -216,7 +217,7 @@ export function createHostRuntime({
                 runtimeState, q.sessionId, q.turnId, q.backgroundDelegationId,
                 q.toolName.startsWith("expert_") ? q.expertRole ?? "main" : undefined,
               )
-            : isTurnDispatchable(q.sessionId, q.turnId));
+            : isTurnDispatchable(q.sessionId, q.turnId) || !!runToolSignal(q));
         const beforeMcpDispatch = () => {
           if (!ownsTurn()) {
             throw Object.assign(new Error("Tool turn or project changed"), { errorCode: "TOOL_TURN_CANCELLED" });
@@ -404,6 +405,7 @@ export function createHostRuntime({
                 sessionId: q.sessionId,
                 turnId: q.turnId,
                 mode: sessionMode === "ptc" ? "agent" : sessionMode,
+                ...(runToolSignal(q) ? { signal: runToolSignal(q) } : {}),
                 modelKey,
                 thinkingLevel,
               });

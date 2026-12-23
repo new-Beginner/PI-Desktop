@@ -1,5 +1,9 @@
 # E2E Scenarios: Plugins and Extensions
 
+## E2E-plugin-agent-run
+
+Use an isolated Host, a fixture provider and a plugin with agent.run. Request Glob and one registered plugin tool. Check the first and subsequent model requests for exact roles, no injected instructions and only those schemas. Verify tool outputs, the answer, scratch cleanup and unchanged project and session lists. Repeat with missing permission, unavailable tools, a revoked registration and cancellation. Confirm agent.complete still sends no tools.
+
 ## E2E-plugin-active-directory
 
 In an isolated profile install a plugin with workspace `fs.read`. Select a

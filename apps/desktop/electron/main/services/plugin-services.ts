@@ -32,6 +32,8 @@ import type { LegacyPromptEnhancementSettings } from "../plugin-prompt-enhanceme
 import { createFsConsentService } from "../plugin-fs-consent";
 import { pluginWorkspaceInfo, projectFolderPaths } from "../workspace-roots";
 import { createDesktopConsentService } from "../plugin-desktop-consent";
+import { createPluginRun } from "../plugin-agent-run";
+import type { SessionModelResolver } from "../runtime/session-model-resolution";
 import { PluginRuntime } from "../plugin-runtime";
 import { createSpeechService } from "./speech-service";
 import { PluginShortcutRegistry } from "../plugin-shortcut-registry";
@@ -91,6 +93,7 @@ export type PluginServicesDependencies = {
   getPluginPanelTheme: () => "light" | "dark";
   getAppearance: () => PluginAppearance;
   getWorkspacePath: () => string | null;
+  resolveRunModel: SessionModelResolver;
   resolveAgentRuntimeLaunch: (...args: any[]) => Promise<any>;
   vendorOAuth: VendorOAuth;
   /** The live turn of one session, read from the host's own turn map. */
@@ -131,6 +134,7 @@ export function createPluginServices({
   getPluginPanelTheme,
   getAppearance,
   getWorkspacePath,
+  resolveRunModel,
   resolveAgentRuntimeLaunch,
   vendorOAuth,
   getActiveTurn,
@@ -449,6 +453,9 @@ export function createPluginServices({
       listTurns: (pluginId, input) =>
         callPluginSessionHost("plugin.usage.listTurns", pluginId, input),
     },
+    runAgent: (input, signal, check, parent) => createPluginRun({
+      getHost, resolveRunModel, vendorOAuth, plugins, userMcp, pluginActiveInProject,
+    })(input, signal, check, parent),
     complete: createPluginCompletion({ getHost, resolveAgentRuntimeLaunch, vendorOAuth }),
     onPluginSettingsChanged: () => { void invalidateCacheWarming(); },
     // A crash is contained: the runtime already cleaned contributions and

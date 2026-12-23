@@ -126,6 +126,21 @@ function runtime(t, options = {}) {
   return instance;
 }
 
+test("headless tool selection connects only matching MCP servers and rejects stale bindings", async t => {
+  const instance = runtime(t);
+  const dir = stubDir();
+  const otherPid = join(dir, "not-selected.pid");
+  const server = stubRecord(dir);
+  instance.setRecords([server, stubRecord(dir, { id: "other", env: { STUB_PID_FILE: otherPid } })]);
+  const [tool] = await instance.toolsForProject(null, ["mcp_stub_lookup"]);
+  assert.equal(tool.fullName, "mcp_stub_lookup");
+  assert.throws(() => readFileSync(otherPid), { code: "ENOENT" });
+  const call = () => instance.callTool(tool.fullName, {}, null, "headless", tool.binding);
+  assert.match(JSON.stringify(await call()), /untagged:lookup/);
+  instance.setRecords([{ ...server, env: { STUB_TAG: "replaced" } }]);
+  await assert.rejects(call, /unknown mcp tool/);
+});
+
 test("PTC binds a discovered MCP tool to its server generation and project", async (context) => {
   const instance = runtime(context);
   const server = stubRecord(stubDir());

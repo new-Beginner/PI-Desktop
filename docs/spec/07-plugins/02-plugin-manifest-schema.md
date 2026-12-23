@@ -493,6 +493,7 @@ type PluginPermission =
  | "agent.tool.register"
  | "agent.prompt.inject"
  | "agent.complete"
+ | "agent.run"
  | "agent.modelContext"
  | "agent.extension"
  | "composer.transform"

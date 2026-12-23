@@ -38,6 +38,7 @@ export const HIGH_RISK_PERMISSIONS = [
   "agent.extension",
   "agent.expert",
   "agent.complete",
+  "agent.run",
   "renderer.extension",
   "provider.register",
   "provider.oauth",
@@ -84,6 +85,7 @@ const PERMISSION_API_HINTS: Record<string, string[]> = {
   "fs.write": ["fs.writeText"],
   "fs.delete": ["fs.remove"],
   "agent.tool.register": ["agent.registerTool"],
+  "agent.run": ["agent.run"],
   "speech.adapter.register": ["speech.registerAdapter"],
   "net.fetch": ["net.fetch"],
   "audio.capture.background": [

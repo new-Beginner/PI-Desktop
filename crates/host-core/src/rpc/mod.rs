@@ -8,6 +8,7 @@ mod experts_rpc;
 mod file_batches;
 mod gen_ui;
 mod goals_rpc;
+mod headless;
 mod market_browse_rpc;
 mod market_install_rpc;
 mod modes_rpc;
@@ -1732,6 +1733,9 @@ async fn execute_plugin_tool(
     let (otx, orx) = tokio::sync::oneshot::channel::<Value>();
     {
         let mut st = state.lock().await;
+        if st.shutting_down {
+            return tool_aborted_result(p, started);
+        }
         st.plugin_execs.insert(execution_id.clone(), otx);
     }
     let payload = experts_rpc::build_plugin_execute_payload(&execution_id, p, session_mode);
@@ -1982,6 +1986,18 @@ pub(crate) async fn handle_request(
             check_request_authorization(&st)?;
         }
     }
+
+    // Both shell checks must consult the live profile, even for private tools.
+    let shell_state = state.clone();
+    let (state, headless_mode, tx) = match method {
+        "session.createHeadless" => return headless::create(state, params).await,
+        "session.deleteHeadless" => return headless::delete(state, params).await,
+        "tools.execute"
+        | "tools.abort"
+        | "session.getScratchPath"
+        | "session.ensureScratchDirectory" => headless::route(state, method, &params, tx).await?,
+        _ => (state, None, tx),
+    };
 
     if method.starts_with("configSync.") {
         return config_sync_rpc::handle(state, method, params, tx)
@@ -3916,7 +3932,7 @@ pub(crate) async fn handle_request(
             };
             let command_shell_id = if p.tool_name == "Bash" && remote_workspace.is_none() {
                 let catalog = {
-                    let st = state.lock().await;
+                    let st = shell_state.lock().await;
                     command_shell_catalog(&st)?
                 };
                 let effective_id = catalog.effective.as_ref().map(|shell| shell.id.clone());
@@ -4044,7 +4060,7 @@ pub(crate) async fn handle_request(
                         &st.db,
                         &p.session_id,
                         p.turn_id.as_deref(),
-                        p.permission_scope.as_deref(),
+                        headless_mode.as_deref().or(p.permission_scope.as_deref()),
                         &authorization,
                     )
                     .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
@@ -4115,6 +4131,9 @@ pub(crate) async fn handle_request(
                         )
                     {
                         auto = Some(PermissionDecision::AllowOnce);
+                    }
+                    if headless_mode.is_some() && auto.is_none() {
+                        auto = Some(PermissionDecision::Deny);
                     }
                     if let Some(decision) = auto {
                         (
@@ -4485,7 +4504,7 @@ pub(crate) async fn handle_request(
                 let mut bash_options = None;
                 if p.tool_name == "Bash" && remote_workspace.is_none() {
                     let (shell_id, cancellation, auto_delivery_enabled) = {
-                        let st = state.lock().await;
+                        let st = shell_state.lock().await;
                         let catalog = command_shell_catalog(&st)?;
                         let Some(effective) = catalog.effective.as_ref() else {
                             let result = shell_failure_result(
@@ -4527,7 +4546,8 @@ pub(crate) async fn handle_request(
                         (
                             effective.id.clone(),
                             cancellation_receiver.clone(),
-                            background_tasks::continuations::enabled(&st).unwrap_or(false),
+                            headless_mode.is_none()
+                                && background_tasks::continuations::enabled(&st).unwrap_or(false),
                         )
                     };
                     let eligible_for_auto_delivery = auto_delivery_enabled
@@ -4917,7 +4937,10 @@ pub(crate) async fn handle_request(
                 .ok_or_else(|| rpc_err(1002, "executionId required", "INVALID_PARAMS"))?;
             let sender = {
                 let mut st = state.lock().await;
-                st.plugin_execs.remove(execution_id)
+                match st.plugin_execs.remove(execution_id) {
+                    Some(sender) => Some(sender),
+                    None => headless::take_execution(&mut st, execution_id).await,
+                }
             };
             match sender {
                 Some(sender) => {

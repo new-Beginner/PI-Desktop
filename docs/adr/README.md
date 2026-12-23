@@ -40,6 +40,7 @@ git history.
 | lan-webui-tool-approvals | [A trusted LAN device can decide its own pending tool requests](lan-webui-tool-approvals.md) | Accepted |
 | lan-webui-permission-parity | [Apply Desktop tool permissions to paired LAN turns](lan-webui-permission-parity.md) | Accepted |
 | lan-webui-attachments | [Send LAN browser attachments with the chat turn](lan-webui-attachments.md) | Accepted |
+| plugin-headless-agent | [Isolated plugin agent runs](plugin-headless-agent.md) | Proposed |
 | turn-permission-ceiling | [Host-core enforces the remote permission ceiling per turn](turn-permission-ceiling.md) | Accepted |
 | codemode-sandbox-boundary | [Codemode sandbox execution boundary](codemode-sandbox-boundary.md) | Accepted |
 | ptc-mode | [PTC as a built-in execution mode](ptc-mode.md) | Accepted |

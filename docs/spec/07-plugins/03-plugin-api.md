@@ -1278,6 +1278,12 @@ messages do not trigger another callback.
 The renderer may read the separate sidebar collaboration projection, but a
 plugin panel cannot invoke the mutation operations outside this gateway.
 
+### agent.run (requires `agent.run`)
+
+Supply a model key, a nonempty array of user/assistant text messages, and optionally a system string, thinkingLevel, tools (exact names), maxTurns (positive, default 8 including the answer) and timeoutMs (positive, default 90000). The enclosing plugin operation may expire sooner. Returns the completion fields plus turns. No history, instructions, extensions, automatic search or tools are added. The model receives only the supplied roles and text, selected tool definitions and subsequent exchanges. This does not control provider-side defaults.
+
+Runs use projectless scope and no ordinary session. A tool run uses a private scratch workspace, not the visible project. Pass Host file tools, foreground Bash, or exact global plugin and MCP names. UI-only, project-only and unregistered tools are unavailable. An unavailable name fails before inference. Permission checks remain authoritative: a required interactive approval cannot be silently granted. A timeout, revocation or exhausted turn limit stops the loop; prior side effects are not rolled back. No credentials are returned. Existing completion grants do not grant this API.
+
 ### agent.complete (requires `agent.complete`)
 ```ts
 pi.agent.complete(input: {

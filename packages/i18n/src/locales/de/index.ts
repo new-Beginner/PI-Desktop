@@ -3066,6 +3066,7 @@ sklm: {
       "agent.modelContext": "Text zu Modellanfragen beitragen",
       "session.observe": "Sitzungsaktivität beobachten",
       "agent.complete": "One-Shot-Vervollständigung mit Ihren Modellen durchführen",
+      "agent.run": "Agenten mit Ihren Modellen und ausgewählten Werkzeugen ausführen",
       "composer.transform": "Text im Composer umwandeln",
       "composer.suggest": "Einen Vorschlag im Composer anbieten",
       "agent.extension": "Code im Agenten ausführen",
@@ -3118,6 +3119,8 @@ sklm: {
       "agent.modelContext": "Kann dem Modell Referenztext hinzufügen, ohne den Verlauf zu lesen oder Freigaben zu ändern.",
       "session.observe": "Erhält Kennungen für Rundenstarts und gespeicherte Benutzernachrichten im Projektbereich, aber keine Nachrichteninhalte.",
       "agent.complete": "Kann Ihr Modellkontingent für eine einmalige Fertigstellung ausgeben. Das Plugin erhält niemals Ihre API-Schlüssel.",
+      "agent.run":
+        "Erlauben Sie dem Plugin, Ihr Modellkontingent zu nutzen und mit ausgewählten, autorisierten Werkzeugen auf Dateien zuzugreifen, Shell-Befehle auszuführen oder MCP-Server und andere Plugins aufzurufen.",
       "composer.transform": "Erlaubt diesem Plugin, ausdrücklich im Composer ausgewählten Text umzuwandeln. Es erhält den Entwurf und den Modellschlüssel, aber weder Gesprächsverlauf noch Anhänge.",
       "composer.suggest": "Erlaubt diesem Plugin, bei leerem Entwurf eine verwerfbare Zeile im Platzhalter des Composers anzuzeigen. Sie gelangt nur mit Tab in den Entwurf, kann nie vom Plugin gesendet werden und verschwindet beim Tippen.",
       "renderer.extension": "Lädt das Renderer-Modul dieses Plugins in das App-Fenster, um UI-Slot-Komponenten zu zeichnen (Nachrichten-Aktionsleisten, Antwort-Anhänge, Tool-Karten, Codeblock-Renderer, Eingabebereich). Das Modul läuft im selben Dokument wie PI-Desktop. Aktiviere nur Code, dem du vertraust.",

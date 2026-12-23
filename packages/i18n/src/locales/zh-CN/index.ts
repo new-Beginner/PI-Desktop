@@ -3055,6 +3055,7 @@ sklm: {
       "agent.prompt.inject": "调整智能体指令",
       "agent.modelContext": "向模型请求补充文本",
       "agent.complete": "用你的模型发起一次补全",
+      "agent.run": "用你的模型和指定工具运行智能体",
       "composer.transform": "转换输入框中的文本",
       "composer.suggest": "在输入框中给出建议",
       "agent.extension": "在 agent 内运行代码",
@@ -3108,6 +3109,8 @@ sklm: {
       "agent.prompt.inject": "可能修改发送给智能体的指令。",
       "agent.modelContext": "可以在回合中向模型提供附加参考文本，不授予对话记录读取权或工具审批控制权。",
       "agent.complete": "会消耗你的模型额度发起一次补全。插件拿不到 API 密钥。",
+      "agent.run":
+        "允许插件消耗你的模型额度，并调用选定且已获授权的工具来访问文件、执行 Shell 命令、调用 MCP 服务或其他插件。",
       "composer.transform": "允许插件转换你在输入框中主动选择的文本。插件会收到草稿文本和所选模型标识，不会收到对话历史或附件。",
       "composer.suggest": "允许插件在草稿为空时于输入框占位处显示一条可忽略的建议。只有你按 Tab 它才进入草稿，插件无法直接发送，开始输入即会消失。",
       "agent.extension": "在 agent 进程内运行 ExtensionAPI 模块，拥有与 agent 自身工具相同的权限。只启用你信任的代码。",

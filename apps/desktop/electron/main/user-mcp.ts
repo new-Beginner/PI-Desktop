@@ -267,7 +267,7 @@ export class UserMcpRuntime {
    * the turn: each handshake has its own timeout and a failure is recorded as
    * status rather than thrown.
    */
-  async toolsForProject(projectPath: string | null | undefined): Promise<UserMcpToolDescriptor[]> {
+  async toolsForProject(projectPath: string | null | undefined, requested?: readonly string[]): Promise<UserMcpToolDescriptor[]> {
     const active = this.listedRecords(projectPath).filter((record) => isActiveInProject(record, projectPath));
     const admitted = active.slice(0, MAX_ACTIVE_SERVERS);
     this.skippedOverCap.set(
@@ -280,12 +280,14 @@ export class UserMcpRuntime {
         skipped: active.length - admitted.length,
       });
     }
-    const lists = await Promise.all(admitted.map(async (record) => {
+    const selected = requested ? admitted.filter(record =>
+      requested.some(name => name.startsWith(userMcpToolName(record.id, "")))) : admitted;
+    const lists = await Promise.all(selected.map(async (record) => {
       const result = await this.connect(record, projectPath);
       return result.tools;
     }));
     const out: UserMcpToolDescriptor[] = [];
-    admitted.forEach((record, index) => {
+    selected.forEach((record, index) => {
       for (const tool of lists[index]) {
         out.push({
           binding: toolBinding(record, projectPath, tool.name),

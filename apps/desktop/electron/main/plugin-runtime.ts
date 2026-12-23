@@ -8,6 +8,7 @@ import {
   statSync,
   rmSync,
 } from "node:fs";
+import { PluginRuns, type PluginRunService } from "./plugin-run-lifecycle";
 import type { Stats } from "node:fs";
 import { open as openFile } from "node:fs/promises";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -531,6 +532,7 @@ export type PluginHostServices = {
   onPluginUnload?: (pluginId: string) => void;
   listModels?: () => Promise<PluginModelInfo[]>;
   getSessionContext?: (sessionId: string, stripToolName?: string) => Promise<PluginLlmContext>;
+  runAgent?: PluginRunService;
   complete?: (input: PluginCompleteInput & {
     sessionId?: string;
     stripToolName?: string;
@@ -717,6 +719,7 @@ const HOST_API_ALLOWLIST = new Set([
   "session.truncateFrom",
   "usage.listTurns",
   "agent.complete",
+  "agent.run",
   "providers.oauth.prompt",
   "providers.oauth.notify",
   "keyboard.registerGlobalShortcut",
@@ -1437,6 +1440,7 @@ export class PluginRuntime {
   private readonly activeGestureTokens = new Map<string, Set<string>>();
   /** Whether the current child host-API call runs inside a trusted UI gesture. */
   private readonly userGestureContext = new AsyncLocalStorage<boolean>();
+  private readonly pluginRuns = new PluginRuns();
   private completeRate = new Map<string, { windowStart: number; count: number }>();
   /**
    * File accesses the user allowed for the rest of the run, keyed
@@ -2407,6 +2411,7 @@ export class PluginRuntime {
     }
     if (loaded) {
       loaded.disposing = true;
+      this.pluginRuns.cancel(loaded);
       this.toolInvocations.cancelOwner(loaded, "Plugin unloaded");
       if (ownsSlot) await this.stopServices(loaded);
     }
@@ -2518,6 +2523,7 @@ export class PluginRuntime {
     // stopping must already be covered by the guard in `handleChildExit`.
     for (const loaded of loadedPlugins) {
       loaded.disposing = true;
+      this.pluginRuns.cancel(loaded);
       this.toolInvocations.cancelOwner(loaded, "Application shutting down");
     }
     this.disposeWatchers();
@@ -3252,6 +3258,7 @@ export class PluginRuntime {
               pluginId,
               sessionId,
               toolName: name,
+              restricted: ctx?.mode !== "agent",
               turnId: ctx?.turnId,
               signal: ctx?.signal,
             });
@@ -3587,6 +3594,24 @@ export class PluginRuntime {
         }
         return this.services.usage.listTurns(loaded.manifest.id, input);
       }
+      case "agent.run": {
+        const check = () => {
+          this.assertPermission(loaded, "agent.run");
+          if (this.loaded.get(pluginId) !== loaded || loaded.disposing ||
+              this.services.pluginActiveInProject?.(pluginId, null) === false) {
+            throw apiError("PERMISSION_DENIED", "Plugin not active for a projectless run");
+          }
+        };
+        const audit = { pluginId, api: "agent.run" };
+        try {
+          const result = await this.pluginRuns.start(loaded, args[0], this.toolInvocations.current(loaded), check, this.services.runAgent);
+          this.services.audit?.({ ...audit, ok: true, modelKey: result.modelKey, turns: result.turns, usage: result.usage, ts: Date.now() });
+          return result;
+        } catch (error) {
+          this.services.audit?.({ ...audit, ok: false, ts: Date.now() });
+          throw error;
+        }
+      }
       case "agent.complete": {
         return this.runAgentComplete(loaded, (args[0] ?? {}) as PluginCompleteInput);
       }
@@ -3612,6 +3637,7 @@ export class PluginRuntime {
   }
 
   private handleChildExit(loaded: LoadedPlugin, code: number): void {
+    this.pluginRuns.cancel(loaded);
     this.toolInvocations.cancelOwner(loaded, "Plugin host process exited");
     if (loaded.disposing) return;
     if (this.loaded.get(loaded.manifest.id) !== loaded) return;

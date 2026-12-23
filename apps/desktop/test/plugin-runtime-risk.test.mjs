@@ -14,8 +14,13 @@ import { en } from "../../../packages/i18n/dist/locales/en/index.js";
 import { zhCN } from "../../../packages/i18n/dist/locales/zh-CN/index.js";
 import { tr } from "../../../packages/i18n/dist/locales/tr/index.js";
 import { ko } from "../../../packages/i18n/dist/locales/ko/index.js";
+import { de } from "../../../packages/i18n/dist/locales/de/index.js";
+import { es } from "../../../packages/i18n/dist/locales/es/index.js";
+import { fr } from "../../../packages/i18n/dist/locales/fr/index.js";
+import { ptBR } from "../../../packages/i18n/dist/locales/pt-BR/index.js";
+import { zhTW } from "../../../packages/i18n/dist/locales/zh-TW/index.js";
 
-const catalogs = { en, "zh-CN": zhCN, tr, ko };
+const catalogs = { en, "zh-CN": zhCN, tr, ko, de, es, fr, "pt-BR": ptBR, "zh-TW": zhTW };
 
 const here = dirname(fileURLToPath(import.meta.url));
 const desktopRoot = join(here, "..");
@@ -92,6 +97,15 @@ test("workspace deletion and panel operations stay bounded", () => {
   // A single-file remove in a loop empties a workspace as well as `rm -rf`;
   // the rolling window is what tells the two apart.
   assert.match(runtimeSrc, /MAX_DELETES_PER_WINDOW/);
+});
+
+test("agent.run permission review identifies high risk and explains tool access", () => {
+  assert.match(pageSrc, /"agent\.run": "high"/);
+  for (const catalog of Object.values(catalogs)) {
+    assert.match(catalog.plugins.permissions["agent.run"], /\S/);
+    assert.match(catalog.plugins.permissionHelp["agent.run"], /MCP/);
+  }
+  assert.match(en.plugins.permissionHelp["agent.run"], /quota.*authorized tools.*files.*shell.*plugins/);
 });
 
 test("the plugins page shows the file scope behind a file permission", () => {

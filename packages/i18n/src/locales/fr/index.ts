@@ -3066,6 +3066,7 @@ sklm: {
       "agent.modelContext": "Ajouter du texte aux requêtes du modèle",
       "session.observe": "Observer l’activité des sessions",
       "agent.complete": "Exécuter une complétion unique avec vos modèles",
+      "agent.run": "Exécuter un agent avec vos modèles et les outils sélectionnés",
       "composer.transform": "Transformer le texte dans le compositeur",
       "composer.suggest": "Proposer une suggestion dans le compositeur",
       "agent.extension": "Exécuter du code dans l'agent",
@@ -3118,6 +3119,8 @@ sklm: {
       "agent.modelContext": "Peut ajouter du texte de référence sans lire l’historique ni modifier les autorisations.",
       "session.observe": "Reçoit des identifiants au début des tours ou après l’enregistrement de messages utilisateur dans les projets autorisés, sans leur contenu.",
       "agent.complete": "Peut dépenser votre quota de modèle pour une réalisation unique. Le plugin ne reçoit jamais vos clés API.",
+      "agent.run":
+        "Autoriser le plugin à consommer votre quota de modèle et à utiliser les outils sélectionnés et autorisés pour accéder aux fichiers, exécuter des commandes shell ou appeler des serveurs MCP et d’autres plugins.",
       "composer.transform": "Permet à ce plugin de transformer le texte que vous sélectionnez explicitement dans le compositeur. Il reçoit le brouillon et la clé du modèle sélectionné, mais ni l'historique de la conversation ni les pièces jointes.",
       "composer.suggest": "Permet à ce plugin d'afficher une ligne ignorable dans le texte indicatif du compositeur tant que le brouillon est vide. Elle n'entre dans le brouillon qu'avec Tab, ne peut jamais être envoyée par le plugin et disparaît dès la frappe.",
       "agent.extension": "Exécute des modules ExtensionAPI dans le processus de l'agent avec le même accès que ses propres outils. N'activez que du code auquel vous faites confiance.",

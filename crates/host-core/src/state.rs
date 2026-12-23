@@ -37,7 +37,28 @@ pub(crate) struct SessionContextWrite {
     pub permit: String,
 }
 
+pub(crate) struct HeadlessSession {
+    pub state: Arc<tokio::sync::Mutex<AppState>>,
+    pub turn_id: Option<String>,
+    pub parent: Option<String>,
+    pub ceiling: Option<String>,
+}
+
+// Keep all secondary stores inside one orphan-swept directory. Retire it
+// only after the last in-flight tool releases its private state.
+struct HeadlessRoot(std::path::PathBuf);
+
+impl Drop for HeadlessRoot {
+    fn drop(&mut self) {
+        if tokio::runtime::Handle::try_current().is_ok() {
+            crate::scratch::retire_owned_directory(&self.0);
+        }
+    }
+}
+
 pub struct AppState {
+    pub(crate) headless: HashMap<String, HeadlessSession>,
+    headless_root: Option<HeadlessRoot>,
     pub data_dir: std::path::PathBuf,
     pub db: Database,
     pub secrets: SecretStore,
@@ -188,10 +209,39 @@ impl AppState {
             Ok(count) => tracing::info!(count, "reconciled plugin provider rows"),
             Err(error) => tracing::warn!(%error, "plugin provider reconciliation failed"),
         }
+        Ok(Self::from_parts(data_dir, db, secrets, plugins))
+    }
+
+    pub(crate) fn for_headless(data_dir: &std::path::Path, budget: ToolBudget) -> Result<Self> {
+        let root = crate::scratch::base_dir(data_dir).join(uuid::Uuid::new_v4().to_string());
+        anyhow::ensure!(
+            crate::scratch::ensure_directory(&root)?,
+            "unsafe headless root"
+        );
+        let root = HeadlessRoot(root);
+        let mut db = Database::open(std::path::Path::new(":memory:"))?;
+        db.data_dir = root.0.clone();
+        let (channel, url) = crate::plugins::market_channel_from_settings(None);
+        let plugins = PluginManager::new(&root.0, channel, url);
+        let secrets = SecretStore::open(&root.0)?;
+        let mut state = Self::from_parts(&root.0, db, secrets, plugins);
+        state.tool_budget = budget;
+        state.headless_root = Some(root);
+        Ok(state)
+    }
+
+    fn from_parts(
+        data_dir: &std::path::Path,
+        db: Database,
+        secrets: SecretStore,
+        plugins: PluginManager,
+    ) -> Self {
         let mcp_servers = McpServerRegistry::new(data_dir);
         let user_skills = UserSkillRegistry::new(data_dir);
         let user_subagents = UserSubagentRegistry::new(data_dir);
-        Ok(Self {
+        Self {
+            headless: HashMap::new(),
+            headless_root: None,
             data_dir: data_dir.to_path_buf(),
             db,
             secrets,
@@ -228,7 +278,7 @@ impl AppState {
             mode_gate_executions: crate::mode_runs::GateExecutions::default(),
             model_execution_turns: model_execution_turns::ModelExecutionTurns::default(),
             session_context_writes: HashMap::new(),
-        })
+        }
     }
 
     fn rate_allowed(
@@ -467,6 +517,14 @@ impl AppState {
 
     pub fn shutdown(&mut self) {
         self.shutting_down = true;
+        for (_, child) in self.headless.drain() {
+            if let Ok(mut state) = child.state.try_lock() {
+                state.shutdown();
+            } else {
+                let state = child.state.clone();
+                tokio::spawn(async move { state.lock().await.shutdown() });
+            }
+        }
         for sender in self.active_bash_cancellations.values() {
             let _ = sender.send(true);
         }

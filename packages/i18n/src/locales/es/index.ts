@@ -3065,6 +3065,7 @@ sklm: {
       "agent.modelContext": "Aportar texto a las solicitudes del modelo",
       "session.observe": "Observar la actividad de las sesiones",
       "agent.complete": "Ejecutar una finalización de una sola vez con sus modelos",
+      "agent.run": "Ejecutar un agente con sus modelos y herramientas seleccionadas",
       "composer.transform": "Transformar texto en el compositor",
       "composer.suggest": "Ofrecer una sugerencia en el compositor",
       "agent.extension": "Ejecutar código dentro del agente",
@@ -3117,6 +3118,8 @@ sklm: {
       "agent.modelContext": "Puede aportar texto de referencia al modelo, sin leer el historial ni cambiar las aprobaciones.",
       "session.observe": "Recibe identificadores al iniciar turnos o guardar mensajes del usuario en los proyectos autorizados, sin recibir su contenido.",
       "agent.complete": "Puede gastar su cuota de modelo en una finalización única. El complemento nunca recibe sus claves API.",
+      "agent.run":
+        "Permite al complemento consumir su cuota de uso del modelo y usar herramientas seleccionadas y autorizadas para acceder a archivos, ejecutar comandos de shell o invocar servidores MCP y otros complementos.",
       "composer.transform": "Permite que este complemento transforme el texto que selecciones explícitamente en el compositor. Recibe el borrador y la clave del modelo seleccionado, pero no el historial de conversación ni los adjuntos.",
       "composer.suggest": "Permite que este complemento muestre una línea descartable en el marcador del compositor mientras el borrador está vacío. Solo entra en el borrador al pulsar Tab, nunca la envía el complemento y desaparece al escribir.",
       "agent.extension": "Ejecuta módulos ExtensionAPI dentro del proceso del agente con el mismo acceso que sus propias herramientas. Activa solo código en el que confíes.",

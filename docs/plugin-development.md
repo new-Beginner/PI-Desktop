@@ -1168,6 +1168,21 @@ for default-titled sessions and uses compare-and-set `expectedTitle`; a manual
 rename wins. Usage facts contain counters and identifiers, never message bodies.
 See [session contracts](spec/07-plugins/03-plugin-api.md) for payloads and limits.
 
+### Run a background agent with selected tools
+
+Declare the high-risk `agent.run` permission. Use a configured model key (listing models separately requires `models.list`). Check availability on older desktops. This example lists only the private scratch directory, not the open project.
+
+```ts
+const result = await pi.agent.run({
+  modelKey,
+  messages: [{ role: "user", content: "List the files here using Glob." }],
+  tools: ["Glob"],
+  maxTurns: 4,
+});
+```
+
+Pass an optional `system` verbatim. Omit tools to expose none. Use exact registered names for plugin and MCP tools. No chat is created in the sidebar. See the [API contract](./spec/07-plugins/03-plugin-api.md) for limits and permissions.
+
 ### 6.15 Model catalog and one-shot completions
 
 `pi.models.list()` (`models.list`) returns ready model bindings without
@@ -1765,7 +1780,7 @@ Undeclared or ungranted API calls fail with `PERMISSION_DENIED`.
 |---|---|
 | Low | `ui.panel`, `ui.view`, `ui.theme`, `ui.settings`, `ui.window.appearance`, `notify` |
 | Medium | `ui.microphone`, `clipboard.read`, `clipboard.write`, `fs.read`, `composer.transform`, `composer.suggest`, `models.list`, `session.read.own`, `session.update.own`, `usage.read`, `shell.openExternal`, `background.service`, `bus.publish`, `bus.subscribe`, `audio.playback.background`, `keyboard.globalShortcut` |
-| High | `fs.write`, `fs.delete`, `agent.tool.register`, `agent.prompt.inject`, `agent.complete`, `agent.extension`, `agent.expert`, `renderer.extension`, `provider.register`, `provider.oauth`, `desktop.control`, `project.create`, `session.read`, `session.import`, `session.delete.own`, `session.autoTitle`, `net.fetch`, `net.anyHost`, `mcp.server.local`, `mcp.server.remote`, `browser.cdp`, `audio.capture.background`, `speech.adapter.register`, `net.websocket` |
+| High | `fs.write`, `fs.delete`, `agent.tool.register`, `agent.prompt.inject`, `agent.complete`, `agent.run`, `agent.extension`, `agent.expert`, `renderer.extension`, `provider.register`, `provider.oauth`, `desktop.control`, `project.create`, `session.read`, `session.import`, `session.delete.own`, `session.autoTitle`, `net.fetch`, `net.anyHost`, `mcp.server.local`, `mcp.server.remote`, `browser.cdp`, `audio.capture.background`, `speech.adapter.register`, `net.websocket` |
 
 `keyboard.globalShortcut` and `net.websocket` are implemented. `pi.audio.*`
 exists and is callable, and its methods keep their permission gate, but this

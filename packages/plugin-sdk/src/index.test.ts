@@ -13,6 +13,10 @@ import {
   MAX_RENDERER_CALL_METHODS_PER_PLUGIN,
   PLUGIN_PERMISSIONS,
   PLUGIN_VIEW_ICONS,
+  type PluginCompleteResult,
+  type PluginHostApi,
+  type PluginRunInput,
+  type PluginRunResult,
   type PluginProviderContrib,
   type PluginManifest,
   type PluginToolExecContext,
@@ -22,6 +26,24 @@ const base = { schemaVersion: 1, id: "demo.x", name: "X", version: "0.1.0", main
 
 it("keeps the plugin policy contract independent of the PTC execution path", () => {
   expectTypeOf<PluginToolExecContext["mode"]>().toEqualTypeOf<"agent" | "plan" | "goal" | undefined>();
+});
+
+it("accepts agent.run independently of completion and session access", () => {
+  const result = validateManifest({ ...base, permissions: ["agent.run"] });
+  expect(result.manifest?.permissions).toEqual(["agent.run"]);
+  expectTypeOf<PluginHostApi["agent"]["run"]>().toEqualTypeOf<
+    (input: PluginRunInput) => Promise<PluginRunResult>
+  >();
+  expectTypeOf<PluginRunInput>().toEqualTypeOf<{
+    modelKey: string;
+    system?: string;
+    messages: Array<{ role: "user" | "assistant"; content: string }>;
+    tools?: string[];
+    thinkingLevel?: string;
+    maxTurns?: number;
+    timeoutMs?: number;
+  }>();
+  expectTypeOf<PluginRunResult>().toEqualTypeOf<PluginCompleteResult & { turns: number }>();
 });
 
 describe("validateManifest", () => {
@@ -760,6 +782,7 @@ describe("PLUGIN_PERMISSIONS", () => {
       "bus.subscribe",
       "agent.prompt.inject",
       "agent.complete",
+      "agent.run",
       "composer.transform",
       "composer.suggest",
       "models.list",

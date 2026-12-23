@@ -6,6 +6,7 @@
 
 import type {
   Api,
+  AssistantMessage,
   AssistantMessageEventStream,
   Context,
   Model,
@@ -69,7 +70,7 @@ export type OneShotCompleteResult = {
   usage?: MessageUsage;
 };
 
-function completeError(
+export function completeError(
   code: string,
   message: string,
   details?: Record<string, unknown>,
@@ -91,7 +92,20 @@ export async function completeOneShot(
   thinkingLevel: ThinkingLevel,
   options: OneShotCompleteOptions = {},
 ): Promise<OneShotCompleteResult> {
+  const { result, usage } = await requestCompletionTurn(provider, context, thinkingLevel, options);
+  return { text: completionText(result, options), usage };
+}
+
+/** Shared provider boundary; a tool-only turn need not contain answer text. */
+export async function requestCompletionTurn(
+  provider: RuntimeProviderConfig,
+  context: Context,
+  thinkingLevel: ThinkingLevel,
+  options: OneShotCompleteOptions,
+  explicitToolsOnly = false,
+) {
   const model = buildProviderModel(provider);
+  if (explicitToolsOnly) model.webSearch = undefined;
   const models = createProviderModels(provider, model);
   const streamSimple =
     options.stream ??
@@ -198,6 +212,10 @@ export async function completeOneShot(
     );
   }
 
+  return { result, usage: usage ?? usageFromPi(result.usage) };
+}
+
+export function completionText(result: AssistantMessage, options: OneShotCompleteOptions): string {
   const text = assistantContent(result.content).text.trim();
   if (!text) {
     throw completeError(
@@ -205,5 +223,5 @@ export async function completeOneShot(
       options.emptyErrorMessage ?? "The model returned no text.",
     );
   }
-  return { text, usage: usage ?? usageFromPi(result.usage) };
+  return text;
 }

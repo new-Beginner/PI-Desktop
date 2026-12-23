@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Plugins can request `agent.run` to run an isolated tool loop without adding a chat or inheriting Desktop instructions.
+
 - Long tasks no longer stop after eight automatic follow-ups. Subagent reports
   distinguish partial work from failure diagnostics. After three identical
   failures on one delegation chain, Desktop asks before retrying it (#3074).

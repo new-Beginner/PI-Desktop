@@ -195,6 +195,25 @@ describe("check", () => {
     expect(highRisk?.message).toContain("session.autoTitle");
   });
 
+  it("warns about agent.run even when the plugin uses it", async () => {
+    const dir = join(await tempDir(), "agent-run");
+    await scaffold({ dir, template: "panel-basic" });
+    await editManifest(dir, (m) => {
+      m.permissions = [...(m.permissions ?? []), "agent.run"];
+    });
+    const unused = (await check(dir)).warnings.filter((w) => w.code === "permission.unused");
+    expect(unused.some((w) => w.message.includes("agent.run"))).toBe(true);
+    await writeFile(
+      join(dir, "main.js"),
+      'export async function onLoad(pi) { await pi.agent.run({ modelKey: "demo/model", messages: [{ role: "user", content: "Hi" }] }); }\n',
+    );
+    const result = await check(dir);
+    expect(result.ok).toBe(true);
+    const warnings = result.warnings.filter((w) => w.message.includes("agent.run"));
+    expect(warnings.map((w) => w.code)).toContain("permission.high-risk");
+    expect(warnings.map((w) => w.code)).not.toContain("permission.unused");
+  });
+
   it("warns when background capability permissions are declared but never called", async () => {
     const dir = join(await tempDir(), "background-apis");
     await scaffold({ dir, template: "panel-basic" });

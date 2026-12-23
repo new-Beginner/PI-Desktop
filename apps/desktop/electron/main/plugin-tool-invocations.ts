@@ -6,6 +6,7 @@ export type PluginToolInvocation = {
   readonly pluginId: string;
   readonly sessionId: string;
   readonly toolName: string;
+  readonly restricted?: boolean;
   readonly turnId?: string;
   readonly signal: AbortSignal;
 };
@@ -35,6 +36,7 @@ export class PluginToolInvocations {
       pluginId: input.pluginId,
       sessionId: input.sessionId,
       toolName: input.toolName,
+      restricted: input.restricted,
       ...(input.turnId ? { turnId: input.turnId } : {}),
       signal: controller.signal,
       owner,

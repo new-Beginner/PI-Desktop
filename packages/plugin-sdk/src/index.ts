@@ -1014,6 +1014,19 @@ export type PluginCompleteResult = {
   };
 };
 
+export type PluginRunInput = {
+  modelKey: string;
+  system?: string;
+  messages: Array<{ role: "user" | "assistant"; content: string }>;
+  /** Exact host tool names. Omit or pass an empty list to enable no tools. */
+  tools?: string[];
+  thinkingLevel?: PluginCompleteInput["thinkingLevel"];
+  maxTurns?: number;
+  timeoutMs?: number;
+};
+
+export type PluginRunResult = PluginCompleteResult & { turns: number };
+
 export type PluginServiceContext = {
   /** Appends a line to the plugin's host log. */
   log: (msg: string) => void;
@@ -1471,6 +1484,8 @@ export type PluginHostApi = {
     setSessionContext?: (accessKey: string | null) => Promise<void>;
     unregisterTool: (name: string) => Promise<void>;
     complete: (input: PluginCompleteInput) => Promise<PluginCompleteResult>;
+    /** Requires agent.run. Uses only the supplied prompt and messages, never session context. */
+    run: (input: PluginRunInput) => Promise<PluginRunResult>;
   };
   models: {
     list: () => Promise<PluginModelInfo[]>;
@@ -1682,6 +1697,7 @@ export const PLUGIN_PERMISSIONS = [
   "agent.tool.register",
   "agent.prompt.inject",
   "agent.complete",
+  "agent.run",
   "agent.modelContext",
   "composer.transform",
   // One dismissible line in the composer's placeholder layer. A grant here can
